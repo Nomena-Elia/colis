@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonPage, IonContent, IonInput, IonButton, IonText } from '@ionic/vue';
-import { AuthService } from '/services/auth';
+import { AuthService } from '@/services/auth';
 
 const router = useRouter();
 const email = ref('');
@@ -21,7 +21,7 @@ const loginEmail = async () => {
 const loginGoogle = async () => {
   erreur.value = '';
   try {
-    await AuthService.signInWithGoogle();
+    await AuthService.loginGoogle();
     router.replace('/home');
   } catch (e: any) {
     erreur.value = e.message || 'Échec de la connexion Google';
