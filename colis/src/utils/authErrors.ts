@@ -8,7 +8,7 @@ const FIREBASE_AUTH_MESSAGES: Record<string, string> = {
     'Trop de tentatives échouées. Réessaie dans quelques minutes.',
   'auth/network-request-failed':
     'Problème de connexion réseau. Vérifie ta connexion internet.',
-  'auth/popup-closed-by-user': 'La fenêtre de connexion Google a été fermée.',
+  'auth/popup-closed-by-user': 'La fenêtre de connexion a été fermée.',
   'auth/cancelled-popup-request': 'La demande de connexion a été annulée.',
   'auth/popup-blocked':
     'La fenêtre pop-up a été bloquée par le navigateur.',

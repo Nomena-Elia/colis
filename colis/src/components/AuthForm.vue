@@ -15,6 +15,7 @@ import {
   eyeOutline,
   eyeOffOutline,
   logoGoogle,
+  logoFacebook,
 } from 'ionicons/icons';
 
 const props = withDefaults(
@@ -23,12 +24,14 @@ const props = withDefaults(
     erreur?: string;
     isSubmitting?: boolean;
     isGoogleLoading?: boolean;
+    isFacebookLoading?: boolean
   }>(),
   {
     isLogin: true,
     erreur: '',
     isSubmitting: false,
     isGoogleLoading: false,
+    isFacebookLoading: false,
   }
 );
 
@@ -36,6 +39,7 @@ const emit = defineEmits<{
   (e: 'submit-email', payload: { email: string; password: string }): void;
   (e: 'submit-google'): void;
   (e: 'clear-error'): void;
+  (e: 'submit-facebook'): void;
 }>();
 
 const email = ref('');
@@ -146,6 +150,12 @@ const handleGoogle = () => {
   if (props.erreur) emit('clear-error');
   emit('submit-google');
 };
+
+const handleFacebook = () => {
+    resetErrors();
+    if(props.erreur) emit('clear-error');
+    emit('submit-facebook');
+}
 </script>
 
 <template>
@@ -279,6 +289,18 @@ const handleGoogle = () => {
         <ion-spinner v-if="isGoogleLoading" name="crescent" class="btn-spinner" />
         <ion-icon v-else slot="start" :icon="logoGoogle" />
         <span>{{ isGoogleLoading ? 'Redirection...' : 'Continuer avec Google' }}</span>
+      </ion-button>
+      <ion-button
+        expand="block"
+        type="button"
+        fill="outline"
+        class="google-btn"
+        :disabled="isBusy"
+        @click="handleFacebook"
+      >
+        <ion-spinner v-if="isFacebookLoading" name="crescent" class="btn-spinner" />
+        <ion-icon v-else slot="start" :icon="logoFacebook" />
+        <span>{{ isFacebookLoading ? 'Redirection...' : 'Continuer avec Facebook' }}</span>
       </ion-button>
     </form>
 

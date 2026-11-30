@@ -27,6 +27,11 @@ export const AuthService = {
         return result.user;
     },
 
+    async loginFacebook(): Promise<User | null> {
+        const result = await FirebaseAuthentication.signInWithFacebook();
+        return result.user;
+    },
+
     async getCurrentUser(): Promise<User | null> {
         const { user } = await FirebaseAuthentication.getCurrentUser();
         return user;
