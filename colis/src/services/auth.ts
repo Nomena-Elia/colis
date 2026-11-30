@@ -3,7 +3,7 @@ export const AuthService = {
     async signIn<T extends {email: string, password: string}>(data: T): Promise<User | null> {
         const result = await FirebaseAuthentication.createUserWithEmailAndPassword({
             email: data.email,
-            password: data.password
+            password: data.password,
         });
         return result.user;
     },

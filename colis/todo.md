@@ -1,4 +1,5 @@
-- Auth
+- Authentification
 - Liste
-- Upload
+- Upload + utilisation appareil photo
 - Notification
+- Tout ca en utilisant firebase
