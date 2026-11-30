@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 
-import HomePage from '../views/HomePage.vue';
+import AuthPage from '../views/AuthPage.vue';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -9,9 +9,9 @@ const routes: RouteRecordRaw[] = [
     redirect: '/home',
   },
   {
-    path: '/home',
-    name: 'Home',
-    component: HomePage,
+    path: '/auth',
+    name: 'auth',
+    component: AuthPage,
   },
 ];
 

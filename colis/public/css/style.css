@@ -1,18 +1,4 @@
-.login-content {
-  --background: radial-gradient(circle at top left, rgba(177, 156, 217, 0.22), transparent 45%),
-    radial-gradient(circle at bottom right, rgba(139, 92, 246, 0.16), transparent 52%),
-    #0b0c12;
-}
-
-.login-wrapper {
-  min-height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 0;
-}
-
-.login-card {
+.auth-card {
   width: 100%;
   max-width: 420px;
   background: rgba(24, 24, 37, 0.78);
@@ -24,7 +10,7 @@
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 
-.login-header {
+.auth-header {
   text-align: center;
   margin-bottom: 24px;
 }
@@ -56,20 +42,20 @@
   font-size: 22px;
 }
 
-.login-header h1 {
+.auth-header h1 {
   margin: 0 0 6px;
   font-size: 1.5rem;
   font-weight: 700;
   color: #f4f4f8;
 }
 
-.login-header p {
+.auth-header p {
   margin: 0;
   font-size: 0.92rem;
   color: #a1a1b5;
 }
 
-.login-form {
+.auth-form {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -185,7 +171,7 @@ ion-input {
   margin-right: 8px;
 }
 
-.login-footer {
+.auth-footer {
   margin-top: 20px;
   padding-top: 14px;
   border-top: 1px solid rgba(177, 156, 217, 0.12);
