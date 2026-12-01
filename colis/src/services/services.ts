@@ -1,6 +1,6 @@
 // import { db } from "@/main";
-import { estColis, estListeColis } from "@/composables/useColis";
-import { Colis, CreateColis } from "@/types/interfaces";
+import { Colis, CreateColis, estColis, estListeColis } from "@/models/colis";
+import { isUser, UserProfile } from "@/models/user";
 import { generateTrackingNumber } from "@/utils/utils";
 import { FirebaseFirestore } from "@capacitor-firebase/firestore";
 // import { addDoc, collection, serverTimestamp } from "firebase/firestore";
@@ -58,5 +58,16 @@ export const services = {
             return items;
         }
         return null;
+    },
+
+    async getUserProfile(userId: string): Promise<UserProfile | null> {
+        const { snapshots } = await FirebaseFirestore.getCollection({
+            reference: `users/${userId}`
+        });
+        const snap = snapshots[0];
+        if(!snap || !isUser(snap)) {
+            return null;
+        }
+        return snap;
     }
 };

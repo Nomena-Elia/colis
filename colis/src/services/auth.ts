@@ -24,7 +24,9 @@ export const AuthService = {
 
     async loginGoogle(): Promise<User | null> {
         const result = await FirebaseAuthentication.signInWithGoogle();
-        return result.user;
+        const user = result.user;
+        
+        return user;
     },
 
     async loginFacebook(): Promise<User | null> {
