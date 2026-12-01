@@ -35,7 +35,7 @@ import '@ionic/vue/css/palettes/dark.system.css';
 /* Theme variables */
 import './theme/variables.css';
 
-import { getFirestore } from "firebase/firestore";
+import { FirebaseFirestore } from "@capacitor-firebase/firestore";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -55,8 +55,6 @@ const firebaseConfig = {
 const fire = initializeApp(firebaseConfig);
 // const analytics = getAnalytics(app);
 const app = createApp(App).use(IonicVue).use(router);
-
-export const db = getFirestore(fire);
 
 router.isReady().then(() => {
   app.mount('#app');

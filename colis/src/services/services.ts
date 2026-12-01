@@ -1,21 +1,62 @@
-import { db } from "@/main";
+// import { db } from "@/main";
+import { estColis, estListeColis } from "@/composables/useColis";
 import { Colis, CreateColis } from "@/types/interfaces";
 import { generateTrackingNumber } from "@/utils/utils";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { FirebaseFirestore } from "@capacitor-firebase/firestore";
+// import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
-export const api = {
-    async createColis(data: CreateColis): Promise<Colis> {
+class OperationError extends Error {
+    constructor(
+        message: string,
+        public status: number,
+        public details: Record<string, string> = {},
+    ) {
+        super(message);
+    }
+}
+
+export const services = {
+    async createColis(senderId: string, data: unknown): Promise<Colis> {
+        if (!estColis(data)) {
+            throw new OperationError("Donnees invalides.", 400);
+        }
         const trackingNumber = generateTrackingNumber();
-        const colisRef = collection(db, "users", data.senderId, "colis");
-        const colis: Colis = {
+        const now = new Date().toISOString();
+        const collectionPath = `users/${senderId}/colis`;
+
+        const payload: Colis = {
             ...data,
             trackingNumber,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-            status: "Depose"
+            createdAt: now,
+            updatedAt: now,
+            status: 'Depose',
         };
-        const docRef = await addDoc(colisRef, colis);
-        colis.id = docRef.id;
-        return colis;
+
+        const { reference } = await FirebaseFirestore.addDocument({
+            reference: collectionPath,
+            data: payload,
+        });
+
+        return {
+            ...payload,
+            id: reference?.id ?? '',
+        };
+    },
+
+    async getColis(userId: string): Promise<Colis[] | null> {
+        const { snapshots } = await FirebaseFirestore.getCollection({
+            reference: `users/${userId}/colis`,
+            queryConstraints: [
+                { type: 'orderBy', fieldPath: 'createdAt', directionStr: 'desc' }
+            ]
+        });
+        const items = snapshots.map((snap) => ({
+            id: snap.id,
+            ...snap.data
+        }));
+        if(estListeColis(items)) {
+            return items;
+        }
+        return null;
     }
 };

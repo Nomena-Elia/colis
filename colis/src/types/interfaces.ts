@@ -1,3 +1,5 @@
+import { FieldValue } from "@capacitor-firebase/firestore";
+
 export type ColisStatus = "Livre" | "Depose" | "En cours de transport";
 
 export type UserRole = "Agent" | "Client";
@@ -18,8 +20,8 @@ export interface Colis {
     weight: number;
     status: ColisStatus;
     recipientId: string;
-    createdAt: Date;
-    updatedAt: Date;
+    createdAt: string;
+    updatedAt: string;
 }
 
 export interface UserColis extends User {
@@ -27,7 +29,6 @@ export interface UserColis extends User {
 }
 
 export interface CreateColis {
-    senderId: string;
     description: string;
     weight: number;
     recipientId: string;
