@@ -30,12 +30,12 @@ Une application mobile où un utilisateur enregistre ses colis **directement dan
 
 ## Phase 1 : AUTHENTIFICATION (pilier 1)
 
-- [ ] Écran **Inscription** (nom, téléphone, mot de passe)
-- [ ] Écran **Connexion**
-- [ ] Vérification des champs (téléphone valide, mot de passe suffisant)
-- [ ] Sécurisation du mot de passe (chiffrement) et gestion de la session (token)
+- [x] Écran **Inscription** (nom, téléphone, mot de passe)
+- [x] Écran **Connexion**
+- [x] Vérification des champs (téléphone valide, mot de passe suffisant)
+- [x] Sécurisation du mot de passe (chiffrement) et gestion de la session (token)
 - [ ] Gestion des **rôles** : client, agent de dépôt, admin
-- [ ] Déconnexion
+- [x] Déconnexion
 - [ ] (Optionnel) Mot de passe oublié
 
 **Résultat attendu** : l'utilisateur se connecte et arrive sur son accueil selon son rôle.
@@ -61,7 +61,6 @@ Une application mobile où un utilisateur enregistre ses colis **directement dan
 - [ ] Bouton **Nouveau colis**
 - [ ] Formulaire avec les champs :
   - [ ] Nom du destinataire
-  - [ ] Téléphone du destinataire
   - [ ] Ville de destination
   - [ ] Description du contenu
   - [ ] Poids (kg)
