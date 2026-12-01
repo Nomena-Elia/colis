@@ -1,11 +1,11 @@
 // import { db } from "@/main";
-import { Colis, CreateColis, estColis, estListeColis } from "@/models/colis";
+import { Colis, colisValid, CreateColis, estColis, estListeColis } from "@/models/colis";
 import { isUser, UserProfile } from "@/models/user";
 import { generateTrackingNumber } from "@/utils/utils";
 import { FirebaseFirestore } from "@capacitor-firebase/firestore";
 // import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
-class OperationError extends Error {
+export class OperationError extends Error {
     constructor(
         message: string,
         public status: number,
@@ -19,6 +19,10 @@ export const services = {
     async createColis(senderId: string, data: unknown): Promise<Colis> {
         if (!estColis(data)) {
             throw new OperationError("Donnees invalides.", 400);
+        }
+        const check = colisValid(data);
+        if(Object.keys(check).length !== 0) {
+            throw new OperationError("Donnees invalides.", 400, check);
         }
         const trackingNumber = generateTrackingNumber();
         const now = new Date().toISOString();

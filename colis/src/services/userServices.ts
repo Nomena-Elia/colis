@@ -4,6 +4,22 @@ import { FirebaseFirestore } from "@capacitor-firebase/firestore";
 import { isUser, type UserProfile } from "@/models/user";
 
 export const userServices = {
+    async getRecipients(): Promise<UserProfile[]> {
+        const { user } = await FirebaseAuthentication.getCurrentUser();
+        if (!user) {
+            return [];
+        }
+
+        const { snapshots } = await FirebaseFirestore.getCollection({
+            reference: "users",
+        });
+
+        return snapshots
+            .map((snapshot) => snapshot.data)
+            .filter(isUser)
+            .filter((profile) => profile.id !== user.uid);
+    },
+
     async getUserProfile(userId: string): Promise<UserProfile | null> {
         const { snapshot } = await FirebaseFirestore.getDocument({
             reference: `users/${userId}`
