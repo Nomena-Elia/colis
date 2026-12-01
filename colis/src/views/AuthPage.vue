@@ -11,10 +11,9 @@ const isLogin = ref(true);
 const erreur = ref('');
 const isSubmitting = ref(false);
 const isGoogleLoading = ref(false);
-const isFacebookLoading = ref(false);
 
 const toggleAuthMode = () => {
-  if (isSubmitting.value || isGoogleLoading.value || isFacebookLoading.value) return;
+  if (isSubmitting.value || isGoogleLoading.value) return;
   isLogin.value = !isLogin.value;
   erreur.value = '';
 };
@@ -51,19 +50,6 @@ const handleGoogleSubmit = async () => {
     isGoogleLoading.value = false;
   }
 };
-
-const handleFacebookSubmit = async () => {
-  erreur.value = '';
-  isFacebookLoading.value = true;
-  try {
-    await AuthService.loginFacebook();
-    router.replace('/home');
-  } catch (e: any) {
-    erreur.value = getFirebaseAuthErrorMessage(e, 'Erreur de connexion');
-  } finally {
-    isFacebookLoading.value = false;
-  }
-};
 </script>
 
 <template>
@@ -76,10 +62,8 @@ const handleFacebookSubmit = async () => {
             :erreur="erreur"
             :is-submitting="isSubmitting"
             :is-google-loading="isGoogleLoading"
-            :is-facebook-loading="isFacebookLoading"
             @submit-email="handleEmailSubmit"
             @submit-google="handleGoogleSubmit"
-            @submit-facebook="handleFacebookSubmit"
             @clear-error="erreur = ''"
           />
 
@@ -92,7 +76,7 @@ const handleFacebookSubmit = async () => {
               size="small"
               type="button"
               class="switch-btn"
-              :disabled="isSubmitting || isGoogleLoading || isFacebookLoading"
+              :disabled="isSubmitting || isGoogleLoading"
               @click="toggleAuthMode"
             >
               {{ isLogin ? 'Créer un compte' : 'Se connecter' }}

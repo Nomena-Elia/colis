@@ -6,7 +6,7 @@ import AuthPage from '../views/AuthPage.vue';
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    redirect: '/home',
+    redirect: '/auth',
   },
   {
     path: '/auth',
