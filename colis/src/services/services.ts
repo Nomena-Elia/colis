@@ -4,7 +4,7 @@ import { generateTrackingNumber } from "@/utils/utils";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 export const api = {
-    async createColis(data: CreateColis) {
+    async createColis(data: CreateColis): Promise<Colis> {
         const trackingNumber = generateTrackingNumber();
         const colisRef = collection(db, "users", data.senderId, "colis");
         const colis: Colis = {
