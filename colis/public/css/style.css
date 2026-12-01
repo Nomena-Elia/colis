@@ -180,3 +180,10 @@ ion-input {
   color: #85859c;
   letter-spacing: 0.02em;
 }
+
+ion-content {
+  --background:
+    radial-gradient(circle at 50% 0, rgba(139, 92, 246, 0.18), transparent 38%),
+    #0b0c12;
+  --color: #f4f1ff;
+}

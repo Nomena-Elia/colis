@@ -195,13 +195,6 @@ onMounted(loadProfile);
   --color: #f4f1ff;
 }
 
-.profile-content {
-  --background:
-    radial-gradient(circle at 50% 0, rgba(139, 92, 246, 0.18), transparent 38%),
-    #0b0c12;
-  --color: #f4f1ff;
-}
-
 .profile-wrapper {
   width: 100%;
   max-width: 520px;
