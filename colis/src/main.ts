@@ -36,6 +36,7 @@ import '@ionic/vue/css/palettes/dark.system.css';
 import './theme/variables.css';
 
 import { FirebaseFirestore } from "@capacitor-firebase/firestore";
+import { initAuthListener } from './services/auth.js';
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -56,7 +57,7 @@ const fire = initializeApp(firebaseConfig);
 // const analytics = getAnalytics(app);
 const app = createApp(App).use(IonicVue).use(router);
 
-router.isReady().then(() => {
+Promise.all([router.isReady(), initAuthListener()]).then(() => {
   app.mount('#app');
 });
 

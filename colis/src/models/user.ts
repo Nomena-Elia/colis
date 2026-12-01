@@ -3,12 +3,12 @@ import { Colis } from "./colis";
 export type UserRole = "Agent" | "Client";
 
 export interface UserProfile {
-    id: string;
+    id?: string;
     name?: string;
     email: string;
     phone?: string;
-    role: UserRole;
-    createdAt: Date;
+    role?: UserRole;
+    createdAt?: Date;
 }
 
 export interface UserColis extends UserProfile {

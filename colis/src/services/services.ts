@@ -59,15 +59,4 @@ export const services = {
         }
         return null;
     },
-
-    async getUserProfile(userId: string): Promise<UserProfile | null> {
-        const { snapshots } = await FirebaseFirestore.getCollection({
-            reference: `users/${userId}`
-        });
-        const snap = snapshots[0];
-        if(!snap || !isUser(snap)) {
-            return null;
-        }
-        return snap;
-    }
 };
