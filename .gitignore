@@ -36,3 +36,5 @@ npm-debug.log*
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+/colis/.env

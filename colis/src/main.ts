@@ -42,7 +42,7 @@ import { FirebaseFirestore } from "@capacitor-firebase/firestore";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyCrOwM1vmh2J19WA-BHJab0T03dUFSPvCQ",
+  apiKey: import.meta.env.VITE_API_KEY,
   authDomain: "colis-fa1f9.firebaseapp.com",
   projectId: "colis-fa1f9",
   storageBucket: "colis-fa1f9.firebasestorage.app",
