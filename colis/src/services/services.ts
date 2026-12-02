@@ -1,5 +1,5 @@
 // import { db } from "@/main";
-import { Colis, colisValid, CreateColis, estColis, estListeColis } from "@/models/colis";
+import { Colis, colisValid, CreateColis, estColis } from "@/models/colis";
 import { isUser, UserProfile } from "@/models/user";
 import { generateTrackingNumber } from "@/utils/utils";
 import { FirebaseFirestore } from "@capacitor-firebase/firestore";
@@ -33,7 +33,7 @@ export const services = {
             trackingNumber,
             createdAt: now,
             updatedAt: now,
-            status: 'Depose',
+            status: 'Enregistre',
         };
 
         const { reference } = await FirebaseFirestore.addDocument({
@@ -54,13 +54,12 @@ export const services = {
                 { type: 'orderBy', fieldPath: 'createdAt', directionStr: 'desc' }
             ]
         });
-        const items = snapshots.map((snap) => ({
+        const items: unknown[] = snapshots.map((snap) => ({
             id: snap.id,
             ...snap.data
         }));
-        if(estListeColis(items)) {
-            return items;
-        }
-        return null;
+        // Ignore malformed legacy documents individually so one bad record does
+        // not hide every valid parcel belonging to the user.
+        return items.filter(estColis);
     },
 };

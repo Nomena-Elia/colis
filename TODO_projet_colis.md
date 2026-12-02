@@ -44,13 +44,13 @@ Une application mobile où un utilisateur enregistre ses colis **directement dan
 
 ## Phase 2 : LISTE DES COLIS (pilier 2)
 
-- [ ] Écran **Accueil** avec la liste de mes colis
-- [ ] Affichage du statut de chaque colis (couleur ou badge)
-- [ ] Message clair quand la liste est vide
-- [ ] Filtre par statut
-- [ ] Recherche (par destinataire ou référence)
-- [ ] Pagination ou chargement progressif
-- [ ] Un utilisateur ne voit que **ses** colis
+- [x] Écran **Accueil** avec la liste de mes colis
+- [x] Affichage du statut de chaque colis (couleur ou badge)
+- [x] Message clair quand la liste est vide
+- [x] Filtre par statut
+- [x] Recherche (par destinataire ou référence)
+- [x] Pagination ou chargement progressif
+- [x] Un utilisateur ne voit que **ses** colis
 
 **Résultat attendu** : une vue claire de tous les colis envoyés.
 
@@ -68,7 +68,7 @@ Une application mobile où un utilisateur enregistre ses colis **directement dan
 - [ ] Contrôles : champs obligatoires, téléphone valide, poids supérieur à 0
 - [ ] Messages d'erreur clairs sous chaque champ
 - [ ] Enregistrement du colis au statut **Enregistré**
-- [ ] Génération d'un identifiant provisoire et d'un **QR code**
+- [ ] Génération d'un identifiant provisoire et d'un **numero de reference**
 - [ ] Bouton **Ajouter un autre colis** pour enchaîner
 - [ ] Le colis apparaît immédiatement dans la liste (Phase 2)
 
@@ -78,12 +78,12 @@ Une application mobile où un utilisateur enregistre ses colis **directement dan
 
 ## Phase 4 : Dépôt par l'agent
 
-- [ ] Interface **Agent** (accès réservé au rôle agent)
-- [ ] Recherche d'un colis par QR code ou par identifiant
-- [ ] Écran de vérification du colis (infos affichées à l'agent)
-- [ ] Bouton **Confirmer le dépôt**
-- [ ] Passage du statut à **Déposé**
-- [ ] Enregistrement de la date et de l'agent qui a confirmé
+- [x] Interface **Agent** (accès réservé au rôle agent)
+- [x] Recherche d'un colis par numero de reference ou par identifiant
+- [x] Écran de vérification du colis (infos affichées à l'agent)
+- [x] Bouton **Confirmer le dépôt**
+- [x] Passage du statut à **Déposé**
+- [x] Enregistrement de la date et de l'agent qui a confirmé
 - [ ] (Optionnel) Mode hors-ligne si la connexion est instable
 
 **Résultat attendu** : le colis est officiellement pris en charge.

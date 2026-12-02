@@ -9,6 +9,7 @@ const __dirname = path.dirname(__filename);
 export default defineConfig({
   plugins: [vue(), legacy()],
   resolve: {
+    dedupe: ['firebase', '@firebase/app'],
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
