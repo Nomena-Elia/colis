@@ -92,15 +92,14 @@ Une application mobile où un utilisateur enregistre ses colis **directement dan
 
 ## Phase 5 : Référence et NOTIFICATION (pilier 4)
 
-- [ ] Génération automatique de la **référence unique** au moment du dépôt
-- [ ] Vérification que la référence n'est jamais réutilisée
-- [ ] Configuration des notifications push (Firebase Cloud Messaging)
-- [ ] Envoi de la notification à l'expéditeur : « Votre colis a bien été déposé. Référence : CLS-... »
-- [ ] Enregistrement de chaque notification dans la table Notifications
-- [ ] Écran **Centre de notifications** (liste, lu / non lu)
-- [ ] (Optionnel) SMS en complément du push
+- [x] Référence déjà générée à la création du colis (aucune génération au dépôt)
+- [x] Notifications push préparées via la file Firebase Cloud Messaging
+- [x] Envoi d'une demande de notification à l'expéditeur après confirmation du dépôt, avec la référence existante
+- [x] Enregistrement de chaque notification dans Firestore
+- [x] Écran **Centre de notifications** (liste, lu / non lu)
+- [ ] SMS ignoré (hors périmètre)
 
-**Résultat attendu** : l'expéditeur reçoit sa référence juste après le dépôt.
+**Résultat attendu** : une notification de dépôt avec la référence existante est enregistrée dans l'application. La réception push hors application dépend du traitement serveur Firebase de la file `notification_requests`.
 
 ---
 

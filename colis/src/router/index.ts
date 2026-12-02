@@ -3,10 +3,9 @@ import type { RouteRecordRaw } from 'vue-router';
 
 import AuthPage from '../views/AuthPage.vue';
 
-import TabPage from '@/views/TabPage.vue';
-import { read } from '@/services/storage.js';
 import { authReady, AuthService } from '@/services/auth.js';
 import { userServices } from '@/services/userServices';
+import TabPage from '@/views/TabPage.vue';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -50,6 +49,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/client/SaisiePage.vue'),
       },
       {
+        path: 'notifications',
+        name: 'notifications',
+        meta: { title: 'Notifications' },
+        component: () => import('@/components/NotificationComponent.vue'),
+      },
+      {
         path: 'agent/depot',
         name: 'agent-depot',
         meta: { title: 'Dépôt agent', requiresAgent: true },
@@ -64,7 +69,7 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach(async (to, from) => {
+router.beforeEach(async (to, _from) => {
   await authReady;
   const user = await AuthService.getCurrentUser();
   if(to.name !== 'auth') {

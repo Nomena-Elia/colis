@@ -36,6 +36,39 @@ service cloud.firestore {
             .hasOnly(['status', 'depositedAt', 'depositedBy', 'updatedAt']);
         allow delete: if false;
       }
+
+      match /notifications/{notificationId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow create: if isAgent()
+          && request.resource.data.targetUserId == userId
+          && request.resource.data.isRead == false
+          && request.resource.data.title is string
+          && request.resource.data.body is string
+          && request.resource.data.createdAt is string
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.keys().hasOnly([
+            'targetUserId', 'title', 'body', 'data', 'createdBy', 'isRead', 'createdAt'
+          ]);
+        allow update: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+          && request.resource.data.isRead is bool;
+        allow delete: if false;
+      }
+    }
+
+    match /notification_requests/{requestId} {
+      allow create: if isAgent()
+        && request.resource.data.targetUserId is string
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.targetUserId))
+        && request.resource.data.title is string
+        && request.resource.data.body is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is number
+        && request.resource.data.keys().hasOnly([
+          'targetUserId', 'title', 'body', 'data', 'status', 'createdAt'
+        ]);
+      allow read, update, delete: if false;
     }
 
     // Collection-group queries need an explicit recursive match in rules v2.

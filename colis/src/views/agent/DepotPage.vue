@@ -122,10 +122,13 @@ import type { UserProfile } from '@/models/user';
 import { AuthService } from '@/services/auth';
 import { agentColisService, type AgentParcel } from '@/services/agentColis';
 import { userServices } from '@/services/userServices';
+import { notificationsService } from '@/services/notifications';
+import { usePushNotifications } from '@/composables/useNotifications';
 import { getOperationErrorMessage } from '@/utils/errors';
 import Header from '@/components/Header.vue';
 
 const PAGE_SIZE = 20;
+const { enqueueNotification } = usePushNotifications();
 type DisplayParcel = AgentParcel & { senderName: string; recipientName: string };
 const currentAgentId = ref('');
 const checkingRole = ref(true);
@@ -235,7 +238,28 @@ async function confirmDeposit(parcel: DisplayParcel) {
   try {
     await agentColisService.confirmDeposit(parcel.path, currentAgentId.value);
     pendingParcels.value = pendingParcels.value.filter((item) => item.path !== parcel.path);
-    successMessage.value = `Dépôt confirmé pour ${parcel.trackingNumber || parcel.id}.`;
+    const trackingNumber = parcel.trackingNumber || parcel.id;
+    successMessage.value = `Dépôt confirmé pour ${trackingNumber}.`;
+
+    const notification = {
+      targetUserId: parcel.senderId,
+      title: 'Votre colis a été déposé',
+      body: `Votre colis ${trackingNumber} a bien été déposé.`,
+      data: {
+        parcelId: parcel.id,
+        trackingNumber,
+      },
+    };
+    const notificationResults = await Promise.allSettled([
+      notificationsService.create(notification, currentAgentId.value),
+      enqueueNotification(notification),
+    ]);
+    const failedOperations = notificationResults
+      .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
+      .map((result) => getOperationErrorMessage(result.reason, 'Erreur inconnue.'));
+    if (failedOperations.length) {
+      errorMessage.value = `Dépôt confirmé, mais la notification n’a pas pu être entièrement traitée : ${failedOperations.join(' ')}`;
+    }
   } catch (error) {
     errorMessage.value = getOperationErrorMessage(error, 'Impossible de confirmer ce dépôt.');
   } finally {

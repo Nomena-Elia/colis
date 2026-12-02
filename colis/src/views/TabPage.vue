@@ -19,6 +19,11 @@
           <ion-label>Saisir colis</ion-label>
         </ion-tab-button>
 
+        <ion-tab-button tab="notifications" href="/tabs/notifications">
+          <ion-icon :icon="notificationsOutline" />
+          <ion-label>Notifications</ion-label>
+        </ion-tab-button>
+
         <ion-tab-button v-if="isAgent" tab="agent" href="/tabs/agent/depot">
           <ion-icon :icon="cubeOutline" />
           <ion-label>Dépôt</ion-label>
@@ -39,16 +44,23 @@ import {
   IonIcon,
   IonLabel,
 } from '@ionic/vue';
-import { addCircleOutline, cubeOutline, personOutline } from 'ionicons/icons';
+import { addCircleOutline, cubeOutline, notificationsOutline, personOutline } from 'ionicons/icons';
 import { onMounted, ref } from 'vue';
 import { AuthService } from '@/services/auth';
 import { userServices } from '@/services/userServices';
+import { usePushNotifications } from '@/composables/useNotifications';
 
 const isAgent = ref(false);
+const { initPush } = usePushNotifications();
 onMounted(async () => {
-  const user = await AuthService.getCurrentUser();
-  if (!user) return;
-  const profile = await userServices.getUserProfile(user.uid);
-  isAgent.value = profile?.role === 'Agent';
+  try {
+    const user = await AuthService.getCurrentUser();
+    if (!user) return;
+    const profile = await userServices.getUserProfile(user.uid);
+    isAgent.value = profile?.role === 'Agent';
+    await initPush(user.uid);
+  } catch (error) {
+    console.error('Impossible d’initialiser les notifications push :', error);
+  }
 });
 </script>
