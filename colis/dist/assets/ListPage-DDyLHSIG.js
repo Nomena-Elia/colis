@@ -1,0 +1,1 @@
+import{At as e,It as t,Mt as n,Pt as r,Tt as i,et as a,kt as o,st as s}from"./index-B18Bu7Ut.js";import{t as c}from"./Header-PKmvENWp.js";var l=e({__name:`ListPage`,setup(e){return(e,l)=>(n(),i(t(s),null,{default:r(()=>[o(c),o(t(a))]),_:1}))}});export{l as default};

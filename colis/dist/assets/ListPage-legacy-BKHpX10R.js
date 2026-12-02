@@ -1,0 +1,1 @@
+(function(){System.register([`./index-legacy-CdIPxPJv.js`,`./Header-legacy-DYZZlkFH.js`],function(e,t){var n,r,i,a,o,s,c,l,u,d;return{setters:[function(e){n=e.At,r=e.It,i=e.Mt,a=e.Pt,o=e.Tt,s=e.et,c=e.kt,l=e.st},function(e){u=e.t}],execute:function(){d=n({__name:`ListPage`,setup(e){return(e,t)=>(i(),o(r(l),null,{default:a(()=>[c(u),c(r(s))]),_:1}))}}),e(`default`,d)}}})})();
