@@ -84,6 +84,7 @@ import {
   IonSegment,
   IonSegmentButton,
   IonSpinner,
+  onIonViewWillEnter,
 } from '@ionic/vue';
 import { cubeOutline } from 'ionicons/icons';
 import Header from '@/components/Header.vue';
@@ -177,7 +178,7 @@ async function refresh(event: CustomEvent) {
   }
 }
 watch([searchQuery, selectedStatus], () => { visibleCount.value = PAGE_SIZE; });
-onMounted(loadParcels);
+onIonViewWillEnter(loadParcels);
 </script>
 
 <style scoped>
