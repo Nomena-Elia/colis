@@ -37,5 +37,18 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+
+    // Collection-group queries need an explicit recursive match in rules v2.
+    // Only agents may search the shared `colis` collection group.
+    match /{path=**}/colis/{colisId} {
+      allow get, list: if isAgent();
+      allow update: if isAgent()
+        && resource.data.status == 'Enregistre'
+        && request.resource.data.status == 'Depose'
+        && request.resource.data.depositedBy == request.auth.uid
+        && request.resource.data.depositedAt is string
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'depositedAt', 'depositedBy', 'updatedAt']);
+    }
   }
 }
