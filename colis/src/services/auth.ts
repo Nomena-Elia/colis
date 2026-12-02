@@ -1,4 +1,5 @@
 import router from '@/router';
+import '@/firebase';
 import { FirebaseAuthentication, User } from '@capacitor-firebase/authentication';
 import { read } from './storage';
 

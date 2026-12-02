@@ -2,6 +2,7 @@ import { IonicVue } from '@ionic/vue';
 import { createApp } from 'vue';
 
 import App from './App.vue';
+import { firebaseApp } from './firebase';
 import router from './router';
 
 /* Core CSS required for Ionic components to work properly */
@@ -19,7 +20,6 @@ import '@ionic/vue/css/text-alignment.css';
 import '@ionic/vue/css/text-transformation.css';
 import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
-import { initializeApp } from 'firebase/app';
 
 /**
  * Ionic Dark Mode
@@ -42,18 +42,8 @@ import { initAuthListener } from './services/auth.js';
 
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_API_KEY,
-  authDomain: "colis-fa1f9.firebaseapp.com",
-  projectId: "colis-fa1f9",
-  storageBucket: "colis-fa1f9.firebasestorage.app",
-  messagingSenderId: "705327896250",
-  appId: "1:705327896250:web:58537b31fcfb9e63699483",
-  measurementId: "G-GLS3Q0G0Q9"
-};
-
-// Initialize Firebase
-const fire = initializeApp(firebaseConfig);
+// Initialize Firebase before starting auth and Firestore listeners.
+void firebaseApp;
 // const analytics = getAnalytics(app);
 const app = createApp(App).use(IonicVue).use(router);
 

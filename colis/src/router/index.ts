@@ -6,11 +6,12 @@ import AuthPage from '../views/AuthPage.vue';
 import TabPage from '@/views/TabPage.vue';
 import { read } from '@/services/storage.js';
 import { authReady, AuthService } from '@/services/auth.js';
+import { userServices } from '@/services/userServices';
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    redirect: { name: 'profile' },
+    redirect: { name: 'colis' },
   },
   {
     path: '/auth',
@@ -19,7 +20,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/home',
-    redirect: { name: 'profile' },
+    redirect: { name: 'colis' },
   },
   {
     path: '/tabs',
@@ -28,7 +29,7 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         path: '',
-        redirect: { name: 'profile' },
+        redirect: { name: 'colis' },
       },
       {
         path: 'profile',
@@ -39,7 +40,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'colis',
         name: 'colis',
-        meta: { title: 'Mes colis' },
+        meta: { title: 'Accueil' },
         component: () => import('@/views/ListPage.vue'),
       },
       {
@@ -47,6 +48,12 @@ const routes: RouteRecordRaw[] = [
         name: 'new',
         meta: { title: 'Nouveau colis' },
         component: () => import('@/views/client/SaisiePage.vue'),
+      },
+      {
+        path: 'agent/depot',
+        name: 'agent-depot',
+        meta: { title: 'Dépôt agent', requiresAgent: true },
+        component: () => import('@/views/agent/DepotPage.vue'),
       },
     ]
   },
@@ -63,6 +70,10 @@ router.beforeEach(async (to, from) => {
   if(to.name !== 'auth') {
     if(to.meta.requiresAuth && !user) {
       return '/auth';
+    }
+    if (to.meta.requiresAgent && user) {
+      const profile = await userServices.getUserProfile(user.uid);
+      if (profile?.role !== 'Agent') return '/tabs/colis';
     }
   }
 });

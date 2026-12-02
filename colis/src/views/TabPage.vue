@@ -12,11 +12,16 @@
 
         <ion-tab-button tab="colis" href="/tabs/colis">
           <ion-icon :icon="cubeOutline" />
-          <ion-label>Mes colis</ion-label>
+          <ion-label>Accueil</ion-label>
         </ion-tab-button>
         <ion-tab-button tab="new" href="/tabs/saisie">
           <ion-icon :icon="addCircleOutline" />
           <ion-label>Saisir colis</ion-label>
+        </ion-tab-button>
+
+        <ion-tab-button v-if="isAgent" tab="agent" href="/tabs/agent/depot">
+          <ion-icon :icon="cubeOutline" />
+          <ion-label>Dépôt</ion-label>
         </ion-tab-button>
 
       </ion-tab-bar>
@@ -35,4 +40,15 @@ import {
   IonLabel,
 } from '@ionic/vue';
 import { addCircleOutline, cubeOutline, personOutline } from 'ionicons/icons';
+import { onMounted, ref } from 'vue';
+import { AuthService } from '@/services/auth';
+import { userServices } from '@/services/userServices';
+
+const isAgent = ref(false);
+onMounted(async () => {
+  const user = await AuthService.getCurrentUser();
+  if (!user) return;
+  const profile = await userServices.getUserProfile(user.uid);
+  isAgent.value = profile?.role === 'Agent';
+});
 </script>

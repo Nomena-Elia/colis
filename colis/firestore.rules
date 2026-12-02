@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAgent() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Agent';
+    }
+
+    match /users/{userId} {
+      // The current app offers registered users as parcel recipients.
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'Client';
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+
+      match /colis/{colisId} {
+        allow read: if signedIn() && (request.auth.uid == userId || isAgent());
+        allow create: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.status == 'Enregistre';
+        allow update: if isAgent()
+          && resource.data.status == 'Enregistre'
+          && request.resource.data.status == 'Depose'
+          && request.resource.data.depositedBy == request.auth.uid
+          && request.resource.data.depositedAt is string
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'depositedAt', 'depositedBy', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+  }
+}
