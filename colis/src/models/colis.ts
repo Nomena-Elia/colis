@@ -1,4 +1,4 @@
-export type ColisStatus = "Enregistre" | "Depose" | "En cours de transport" | "Livre";
+export type ColisStatus = "Enregistre" | "Depose" | "Livre";
 
 export interface Colis {
     id?: string;
@@ -11,6 +11,11 @@ export interface Colis {
     updatedAt: string;
     depositedAt?: string;
     depositedBy?: string;
+    deliveryProofPath?: string;
+    deliveryProofContentType?: string;
+    deliveryProofSize?: number;
+    deliveryConfirmedAt?: string;
+    deliveryConfirmedBy?: string;
 }
 
 export interface CreateColis {

@@ -19,7 +19,7 @@ Une application mobile où un utilisateur enregistre ses colis **directement dan
 
 ## Phase 0 : Préparation
 
-- [ ] Définir les statuts d'un colis : `Enregistré` → `Déposé` → `En transit` → `Arrivé` → `Livré`
+- [ ] Définir les statuts d'un colis : `Enregistré` → `Déposé` → `Livré`
 - [ ] Définir le format de la référence (ex. `CLS-20261124-00042`)
 - [ ] Choisir la technologie : mobile (Flutter ou React Native), serveur (Node.js ou Python), base de données (PostgreSQL)
 - [ ] Choisir l'upload retenu : photo de preuve de livraison ou pièce d'identité
@@ -106,7 +106,7 @@ Une application mobile où un utilisateur enregistre ses colis **directement dan
 ## Phase 6 : Suivi du colis (liste + notification)
 
 - [ ] Écran **Détail du colis** (statut, référence, historique)
-- [ ] Mise à jour du statut par l'agent ou l'admin : `En transit` → `Arrivé` → `Livré`
+- [ ] Confirmation de réception par le destinataire : `Déposé` → `Livré`
 - [ ] Historique des changements de statut avec date et heure
 - [ ] Notification à chaque changement de statut
 - [ ] Mise à jour de la liste (Phase 2) en conséquence
@@ -119,13 +119,13 @@ Une application mobile où un utilisateur enregistre ses colis **directement dan
 
 > À adapter selon l'option choisie en Phase 0.
 
-**Option recommandée : photo de preuve de livraison (agent)**
-- [ ] Bouton **Ajouter une photo** à l'étape Livré
-- [ ] Prise de photo ou choix depuis la galerie
-- [ ] Vérification du type de fichier (JPG, PNG) et de la taille maximale
-- [ ] Envoi vers le serveur et stockage
-- [ ] Rattachement de la photo au colis
-- [ ] Affichage de la photo dans le détail du colis
+**Option recommandée : photo de preuve de réception (destinataire)**
+- [x] Bouton **Ajouter une photo** lors de la confirmation de réception
+- [x] Prise de photo ou choix depuis la galerie
+- [x] Vérification du type de fichier (JPG, PNG) et de la taille maximale
+- [x] Envoi vers Firebase et stockage de la photo compressée dans Firestore
+- [x] Rattachement de la photo au colis
+- [x] Affichage de la photo dans la liste du client
 - [ ] Notification de livraison envoyée avec la preuve
 
 **Option alternative : pièce d'identité à l'inscription**

@@ -23,18 +23,67 @@ service cloud.firestore {
       allow delete: if false;
 
       match /colis/{colisId} {
-        allow read: if signedIn() && (request.auth.uid == userId || isAgent());
+        function isRecipient() {
+          return signedIn()
+            && get(/databases/$(database)/documents/users/$(userId)/colis/$(colisId)).data.recipientId
+              == request.auth.uid;
+        }
+
+        function canConfirmReceipt() {
+          return isRecipient()
+            && get(/databases/$(database)/documents/users/$(userId)/colis/$(colisId)).data.status
+              == 'Depose';
+        }
+
+        allow read: if signedIn()
+          && (request.auth.uid == userId || isAgent() || resource.data.recipientId == request.auth.uid);
         allow create: if signedIn()
           && request.auth.uid == userId
           && request.resource.data.status == 'Enregistre';
-        allow update: if isAgent()
-          && resource.data.status == 'Enregistre'
-          && request.resource.data.status == 'Depose'
-          && request.resource.data.depositedBy == request.auth.uid
-          && request.resource.data.depositedAt is string
-          && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['status', 'depositedAt', 'depositedBy', 'updatedAt']);
+        allow update: if (isAgent() && (
+          (
+            resource.data.status == 'Enregistre'
+            && request.resource.data.status == 'Depose'
+            && request.resource.data.depositedBy == request.auth.uid
+            && request.resource.data.depositedAt is string
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'depositedAt', 'depositedBy', 'updatedAt'])
+          )) || (
+            signedIn()
+            && resource.data.status == 'Depose'
+            && request.resource.data.status == 'Livre'
+            && resource.data.recipientId == request.auth.uid
+            && request.resource.data.deliveryConfirmedBy == request.auth.uid
+            && request.resource.data.deliveryConfirmedAt is string
+            && request.resource.data.deliveryProofPath is string
+            && request.resource.data.deliveryProofPath ==
+              'users/' + userId + '/colis/' + colisId + '/deliveryProofs/current'
+            && exists(/databases/$(database)/documents/users/$(userId)/colis/$(colisId)/deliveryProofs/current)
+            && request.resource.data.deliveryProofContentType == 'image/jpeg'
+            && request.resource.data.deliveryProofSize is int
+            && request.resource.data.deliveryProofSize <= 420 * 1024
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly([
+                'status', 'deliveryConfirmedAt', 'deliveryConfirmedBy', 'deliveryProofPath',
+                'deliveryProofContentType', 'deliveryProofSize', 'updatedAt'
+              ])
+          )
+        );
         allow delete: if false;
+
+        match /deliveryProofs/{proofId} {
+          allow get: if signedIn() && (request.auth.uid == userId || isAgent() || isRecipient());
+          allow create, update: if canConfirmReceipt()
+            && proofId == 'current'
+            && request.resource.data.keys().hasOnly(['imageData', 'contentType', 'size', 'uploadedAt'])
+            && request.resource.data.imageData is string
+            && request.resource.data.imageData.size() <= 620 * 1024
+            && request.resource.data.contentType == 'image/jpeg'
+            && request.resource.data.size is int
+            && request.resource.data.size <= 420 * 1024
+            && request.resource.data.uploadedAt is string;
+          allow delete: if canConfirmReceipt() && proofId == 'current';
+        }
       }
 
       match /notifications/{notificationId} {
@@ -72,16 +121,10 @@ service cloud.firestore {
     }
 
     // Collection-group queries need an explicit recursive match in rules v2.
-    // Only agents may search the shared `colis` collection group.
+    // Agents can search all parcels; recipients can query only their own deliveries.
     match /{path=**}/colis/{colisId} {
-      allow get, list: if isAgent();
-      allow update: if isAgent()
-        && resource.data.status == 'Enregistre'
-        && request.resource.data.status == 'Depose'
-        && request.resource.data.depositedBy == request.auth.uid
-        && request.resource.data.depositedAt is string
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status', 'depositedAt', 'depositedBy', 'updatedAt']);
+      allow get, list: if isAgent()
+        || (signedIn() && resource.data.recipientId == request.auth.uid);
     }
   }
 }
