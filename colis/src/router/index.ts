@@ -55,6 +55,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/NotificationPage.vue'),
       },
       {
+        path: 'receptions',
+        name: 'receptions',
+        meta: { title: 'Mes réceptions' },
+        component: () => import('@/views/agent/LivraisonPage.vue'),
+      },
+      {
         path: 'agent/depot',
         name: 'agent-depot',
         meta: { title: 'Dépôt agent', requiresAgent: true },
