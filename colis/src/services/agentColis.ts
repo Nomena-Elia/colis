@@ -9,11 +9,13 @@ export interface AgentParcel extends Colis {
 
 function parcelFromSnapshot(
   snapshot: { id: string; path: string; data: Record<string, unknown> | null },
+  allowedStatuses: string[],
 ): AgentParcel | null {
   const pathParts = snapshot.path.split('/');
   const data = snapshot.data;
   if (!data || pathParts.length !== 4 || pathParts[0] !== 'users' || pathParts[2] !== 'colis') return null;
-  if (data.status !== 'Enregistre' || data.depositedBy) return null;
+  if (!allowedStatuses.includes(String(data.status))) return null;
+  if (data.status === 'Enregistre' && data.depositedBy) return null;
   return {
     ...data,
     id: snapshot.id,
@@ -22,7 +24,7 @@ function parcelFromSnapshot(
   } as unknown as AgentParcel;
 }
 
-async function listPendingByOwner(): Promise<AgentParcel[]> {
+async function listByOwner(allowedStatuses: string[]): Promise<AgentParcel[]> {
   const { snapshots: users } = await FirebaseFirestore.getCollection({ reference: 'users' });
   const userIds = users
     .map((user) => user.id)
@@ -40,7 +42,7 @@ async function listPendingByOwner(): Promise<AgentParcel[]> {
     }));
     for (const collection of collections) {
       for (const snapshot of collection) {
-        const parcel = parcelFromSnapshot(snapshot);
+        const parcel = parcelFromSnapshot(snapshot, allowedStatuses);
         if (parcel) parcels.push(parcel);
       }
     }
@@ -49,20 +51,24 @@ async function listPendingByOwner(): Promise<AgentParcel[]> {
 }
 
 export const agentColisService = {
-  async listPending(): Promise<AgentParcel[]> {
+  async listStatuses(allowedStatuses: string[]): Promise<AgentParcel[]> {
     try {
       const { snapshots } = await FirebaseFirestore.getCollectionGroup({ reference: 'colis' });
       return snapshots
-        .map(parcelFromSnapshot)
+        .map((snapshot) => parcelFromSnapshot(snapshot, allowedStatuses))
         .filter((parcel): parcel is AgentParcel => parcel !== null)
         .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     } catch (groupQueryError) {
       try {
-        return await listPendingByOwner();
+        return await listByOwner(allowedStatuses);
       } catch {
         throw groupQueryError;
       }
     }
+  },
+
+  listPending(): Promise<AgentParcel[]> {
+    return this.listStatuses(['Enregistre']);
   },
 
   async confirmDeposit(parcelPath: string, agentId: string): Promise<void> {
@@ -83,4 +89,5 @@ export const agentColisService = {
       },
     });
   },
+
 };
