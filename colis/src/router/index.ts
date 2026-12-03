@@ -43,6 +43,12 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/ListPage.vue'),
       },
       {
+        path: 'colis/:id',
+        name: 'colis-detail',
+        meta: { title: 'Fiche du colis' },
+        component: () => import('@/views/ColisDetailPage.vue'),
+      },
+      {
         path: 'saisie',
         name: 'new',
         meta: { title: 'Nouveau colis' },

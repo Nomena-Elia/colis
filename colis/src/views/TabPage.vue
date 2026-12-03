@@ -41,7 +41,7 @@
 <script setup lang="ts">
 import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/vue';
 import { addCircleOutline, checkmarkDoneOutline, cubeOutline, notificationsOutline, personOutline } from 'ionicons/icons';
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import type { PushNotificationSchema } from '@capacitor/push-notifications';
 import { notificationDeliveryMode } from '@/config/notifications';
 import { AuthService } from '@/services/auth';

@@ -7,6 +7,8 @@ export interface Colis {
     weight: number;
     status: ColisStatus;
     recipientId: string;
+    fragile?: boolean;
+    photoCount?: number;
     createdAt: string;
     updatedAt: string;
     depositedAt?: string;
@@ -22,6 +24,7 @@ export interface CreateColis {
     description: string;
     weight: number | null;
     recipientId: string | null;
+    fragile: boolean;
 }
 
 export function estColis(x: unknown): x is Colis {

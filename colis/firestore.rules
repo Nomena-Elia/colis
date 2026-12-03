@@ -39,7 +39,16 @@ service cloud.firestore {
           && (request.auth.uid == userId || isAgent() || resource.data.recipientId == request.auth.uid);
         allow create: if signedIn()
           && request.auth.uid == userId
-          && request.resource.data.status == 'Enregistre';
+          && request.resource.data.status == 'Enregistre'
+          && (!('fragile' in request.resource.data) || request.resource.data.fragile is bool)
+          && (
+            !('photoCount' in request.resource.data)
+            || (
+              request.resource.data.photoCount is int
+              && request.resource.data.photoCount >= 0
+              && request.resource.data.photoCount <= 8
+            )
+          );
         allow update: if (isAgent() && (
           (
             resource.data.status == 'Enregistre'
@@ -83,6 +92,41 @@ service cloud.firestore {
             && request.resource.data.size <= 420 * 1024
             && request.resource.data.uploadedAt is string;
           allow delete: if canConfirmReceipt() && proofId == 'current';
+        }
+
+        match /photos/{photoId} {
+          function canCreatePhoto() {
+            let parcel = getAfter(
+              /databases/$(database)/documents/users/$(userId)/colis/$(colisId)
+            ).data;
+            return signedIn()
+              && request.auth.uid == userId
+              && !exists(/databases/$(database)/documents/users/$(userId)/colis/$(colisId))
+              && parcel.status == 'Enregistre'
+              && parcel.photoCount > 0
+              && request.resource.data.keys().hasOnly([
+                'imageData', 'contentType', 'size', 'order', 'createdAt'
+              ])
+              && request.resource.data.imageData is string
+              && request.resource.data.imageData.size() <= 620 * 1024
+              && request.resource.data.contentType == 'image/jpeg'
+              && request.resource.data.size is int
+              && request.resource.data.size <= 420 * 1024
+              && request.resource.data.order is int
+              && request.resource.data.order >= 0
+              && request.resource.data.order < parcel.photoCount
+              && request.resource.data.createdAt is string;
+          }
+
+          allow get, list: if signedIn()
+            && (
+              request.auth.uid == userId
+              || isAgent()
+              || get(/databases/$(database)/documents/users/$(userId)/colis/$(colisId)).data.recipientId
+                == request.auth.uid
+            );
+          allow create: if canCreatePhoto();
+          allow update, delete: if false;
         }
       }
 

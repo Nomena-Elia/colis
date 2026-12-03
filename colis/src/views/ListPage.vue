@@ -40,7 +40,13 @@
       <template v-else>
         <p class="results-count">{{ filteredParcels.length }} colis</p>
         <ion-list>
-          <ion-item v-for="parcel in visibleParcels" :key="parcel.id || parcel.trackingNumber">
+          <ion-item
+            v-for="parcel in visibleParcels"
+            :key="parcel.id || parcel.trackingNumber"
+            :button="true"
+            :detail="true"
+            :router-link="{ name: 'colis-detail', params: { id: parcel.id } }"
+          >
             <ion-label>
               <div class="parcel-heading">
                 <strong>{{ parcel.recipientName }}</strong>
@@ -49,17 +55,8 @@
               <p>{{ parcel.description }}</p>
               <small>Référence : {{ parcel.trackingNumber || 'En attente' }}</small>
               <small v-if="parcel.weight"> · {{ parcel.weight }} kg</small>
-              <div v-if="parcel.deliveryProofPath" class="delivery-proof">
-                <ion-button fill="clear" size="small" @click="toggleProof(parcel)">
-                  {{ proofLoading[parcel.deliveryProofPath] ? 'Chargement…' : proofImages[parcel.deliveryProofPath] ? 'Masquer la preuve' : 'Voir la preuve de livraison' }}
-                </ion-button>
-                <img
-                  v-if="proofImages[parcel.deliveryProofPath]"
-                  :src="proofImages[parcel.deliveryProofPath]"
-                  alt="Preuve de livraison du colis"
-                />
-                <small v-if="proofError" class="proof-error">{{ proofError }}</small>
-              </div>
+              <ion-badge v-if="parcel.fragile" color="warning">Fragile</ion-badge>
+              <small v-if="parcel.photoCount"> · {{ parcel.photoCount }} photo(s)</small>
             </ion-label>
           </ion-item>
         </ion-list>
@@ -78,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
   IonBadge,
   IonButton,
@@ -103,7 +100,6 @@ import { AuthService } from '@/services/auth';
 import { services } from '@/services/services';
 import { userServices } from '@/services/userServices';
 import { getOperationErrorMessage } from '@/utils/errors';
-import { getDeliveryProof } from '@/services/deliveryProof';
 
 const PAGE_SIZE = 20;
 type ListParcel = Colis & { recipientName: string };
@@ -113,9 +109,6 @@ const errorMessage = ref('');
 const searchQuery = ref('');
 const selectedStatus = ref<'all' | ColisStatus>('all');
 const visibleCount = ref(PAGE_SIZE);
-const proofImages = ref<Record<string, string>>({});
-const proofLoading = ref<Record<string, boolean>>({});
-const proofError = ref('');
 
 const filteredParcels = computed(() => {
   const query = searchQuery.value.trim().toLocaleLowerCase('fr-FR');
@@ -182,26 +175,6 @@ function clearFilters() {
   searchQuery.value = '';
   selectedStatus.value = 'all';
 }
-async function toggleProof(parcel: ListParcel) {
-  const path = parcel.deliveryProofPath;
-  if (!path || proofLoading.value[path]) return;
-  proofError.value = '';
-  if (proofImages.value[path]) {
-    delete proofImages.value[path];
-    return;
-  }
-
-  proofLoading.value[path] = true;
-  try {
-    const image = await getDeliveryProof(path);
-    if (image) proofImages.value[path] = image;
-    else proofError.value = 'La preuve de livraison n’est pas disponible.';
-  } catch (error) {
-    proofError.value = getOperationErrorMessage(error, 'Impossible de charger la preuve de livraison.');
-  } finally {
-    proofLoading.value[path] = false;
-  }
-}
 async function refresh(event: CustomEvent) {
   try {
     await loadParcels();
@@ -229,7 +202,4 @@ onIonViewWillEnter(loadParcels);
 .results-count { color: var(--ion-color-medium); font-size: 0.9rem; }
 .parcel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .load-more { margin-top: 16px; }
-.delivery-proof { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--ion-color-primary); }
-.delivery-proof img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
-.proof-error { color: var(--ion-color-danger); }
 </style>
