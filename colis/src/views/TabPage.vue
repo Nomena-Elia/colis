@@ -23,6 +23,11 @@
           <ion-label>Notifications</ion-label>
         </ion-tab-button>
 
+        <ion-tab-button tab="receptions" href="/tabs/receptions">
+          <ion-icon :icon="checkmarkDoneOutline" />
+          <ion-label>Réceptions</ion-label>
+        </ion-tab-button>
+
         <ion-tab-button v-if="isAgent" tab="agent" href="/tabs/agent/depot">
           <ion-icon :icon="cubeOutline" />
           <ion-label>Dépôt</ion-label>
@@ -35,8 +40,8 @@
 
 <script setup lang="ts">
 import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/vue';
-import { addCircleOutline, cubeOutline, notificationsOutline, personOutline } from 'ionicons/icons';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { addCircleOutline, checkmarkDoneOutline, cubeOutline, notificationsOutline, personOutline } from 'ionicons/icons';
+import { onMounted, ref } from 'vue';
 import type { PushNotificationSchema } from '@capacitor/push-notifications';
 import { notificationDeliveryMode } from '@/config/notifications';
 import { AuthService } from '@/services/auth';
