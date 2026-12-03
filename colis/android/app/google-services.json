@@ -12,7 +12,20 @@
           "package_name": "io.colis.starter"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "705327896250-uumuaettmbdsj917geogo52vn8jbeseb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.colis.starter",
+            "certificate_hash": "6b03d507310c0e5f7642190e55d5e4187b9411e5"
+          }
+        },
+        {
+          "client_id": "705327896250-qem39rf84ph2tfrs4ceg4u4bpq9megb4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyD5Ym3KtkOIzCyZI-bpN0riBdz9OXKwxvA"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "705327896250-qem39rf84ph2tfrs4ceg4u4bpq9megb4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

@@ -83,6 +83,7 @@ async function loadNotifications() {
     }
 
     currentUserId.value = user.uid;
+    console.log(user.uid);
     notifications.value = await notificationsService.list(user.uid);
   } catch (error) {
     errorMessage.value = getOperationErrorMessage(error, 'Impossible de charger vos notifications pour le moment.');
