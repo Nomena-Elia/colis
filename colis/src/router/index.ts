@@ -15,7 +15,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/auth',
     name: 'auth',
-    component: AuthPage
+    component: AuthPage,
   },
   {
     path: '/home',
@@ -24,7 +24,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/tabs',
     component: TabPage,
-    meta: {requiresAuth: true},
+    meta: { requiresAuth: true },
     children: [
       {
         path: '',
@@ -33,7 +33,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'profile',
         name: 'profile',
-        meta: { title: "Mon Profil" },
+        meta: { title: 'Mon Profil' },
         component: () => import('@/views/ProfilePage.vue'),
       },
       {
@@ -52,7 +52,7 @@ const routes: RouteRecordRaw[] = [
         path: 'notifications',
         name: 'notifications',
         meta: { title: 'Notifications' },
-        component: () => import('@/components/NotificationComponent.vue'),
+        component: () => import('@/views/NotificationPage.vue'),
       },
       {
         path: 'agent/depot',
@@ -60,7 +60,7 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'Dépôt agent', requiresAgent: true },
         component: () => import('@/views/agent/DepotPage.vue'),
       },
-    ]
+    ],
   },
 ];
 
@@ -72,8 +72,8 @@ const router = createRouter({
 router.beforeEach(async (to, _from) => {
   await authReady;
   const user = await AuthService.getCurrentUser();
-  if(to.name !== 'auth') {
-    if(to.meta.requiresAuth && !user) {
+  if (to.name !== 'auth') {
+    if (to.meta.requiresAuth && !user) {
       return '/auth';
     }
     if (to.meta.requiresAgent && user) {

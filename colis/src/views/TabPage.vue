@@ -1,6 +1,5 @@
 <template>
   <ion-page>
-    <!-- <Header/> -->
     <ion-tabs>
       <ion-router-outlet />
 
@@ -28,29 +27,24 @@
           <ion-icon :icon="cubeOutline" />
           <ion-label>Dépôt</ion-label>
         </ion-tab-button>
-
       </ion-tab-bar>
     </ion-tabs>
+    <NotificationComponent :notification="incomingNotification" @dismiss="incomingNotification = null" />
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import {
-  IonPage,
-  IonTabs,
-  IonRouterOutlet,
-  IonTabBar,
-  IonTabButton,
-  IonIcon,
-  IonLabel,
-} from '@ionic/vue';
+import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/vue';
 import { addCircleOutline, cubeOutline, notificationsOutline, personOutline } from 'ionicons/icons';
 import { onMounted, ref } from 'vue';
+import type { PushNotificationSchema } from '@capacitor/push-notifications';
 import { AuthService } from '@/services/auth';
 import { userServices } from '@/services/userServices';
 import { usePushNotifications } from '@/composables/useNotifications';
+import NotificationComponent from '@/components/NotificationComponent.vue';
 
 const isAgent = ref(false);
+const incomingNotification = ref<PushNotificationSchema | null>(null);
 const { initPush } = usePushNotifications();
 onMounted(async () => {
   try {
@@ -58,7 +52,9 @@ onMounted(async () => {
     if (!user) return;
     const profile = await userServices.getUserProfile(user.uid);
     isAgent.value = profile?.role === 'Agent';
-    await initPush(user.uid);
+    await initPush(user.uid, (notification) => {
+      incomingNotification.value = notification;
+    });
   } catch (error) {
     console.error('Impossible d’initialiser les notifications push :', error);
   }
