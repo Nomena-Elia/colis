@@ -36,15 +36,18 @@
 <script setup lang="ts">
 import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/vue';
 import { addCircleOutline, cubeOutline, notificationsOutline, personOutline } from 'ionicons/icons';
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import type { PushNotificationSchema } from '@capacitor/push-notifications';
+import { notificationDeliveryMode } from '@/config/notifications';
 import { AuthService } from '@/services/auth';
+import { watchLocalNotifications } from '@/services/localNotifications';
 import { userServices } from '@/services/userServices';
 import { usePushNotifications } from '@/composables/useNotifications';
 import NotificationComponent from '@/components/NotificationComponent.vue';
 
 const isAgent = ref(false);
 const incomingNotification = ref<PushNotificationSchema | null>(null);
+let stopWatchingLocalNotifications: (() => Promise<void>) | undefined;
 const { initPush } = usePushNotifications();
 onMounted(async () => {
   try {
@@ -52,11 +55,23 @@ onMounted(async () => {
     if (!user) return;
     const profile = await userServices.getUserProfile(user.uid);
     isAgent.value = profile?.role === 'Agent';
-    await initPush(user.uid, (notification) => {
-      incomingNotification.value = notification;
-    });
+    if (notificationDeliveryMode === 'local') {
+      stopWatchingLocalNotifications = await watchLocalNotifications(user.uid);
+    } else {
+      await initPush(user.uid, (notification) => {
+        incomingNotification.value = notification;
+      });
+    }
   } catch (error) {
-    console.error('Impossible d’initialiser les notifications push :', error);
+    console.error('Impossible d’initialiser les notifications :', error);
+  }
+});
+
+onBeforeUnmount(() => {
+  if (stopWatchingLocalNotifications) {
+    void stopWatchingLocalNotifications().catch((error: unknown) => {
+      console.error('Impossible d’arrêter l’écoute des notifications locales :', error);
+    });
   }
 });
 </script>

@@ -124,6 +124,7 @@ import { agentColisService, type AgentParcel } from '@/services/agentColis';
 import { userServices } from '@/services/userServices';
 import { notificationsService } from '@/services/notifications';
 import { usePushNotifications } from '@/composables/useNotifications';
+import { notificationDeliveryMode } from '@/config/notifications';
 import { getOperationErrorMessage } from '@/utils/errors';
 import Header from '@/components/Header.vue';
 
@@ -250,10 +251,13 @@ async function confirmDeposit(parcel: DisplayParcel) {
         trackingNumber,
       },
     };
-    const notificationResults = await Promise.allSettled([
+    const notificationOperations: Promise<unknown>[] = [
       notificationsService.create(notification, currentAgentId.value),
-      enqueueNotification(notification),
-    ]);
+    ];
+    if (notificationDeliveryMode === 'push') {
+      notificationOperations.push(enqueueNotification(notification));
+    }
+    const notificationResults = await Promise.allSettled(notificationOperations);
     const failedOperations = notificationResults
       .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
       .map((result) => getOperationErrorMessage(result.reason, 'Erreur inconnue.'));
